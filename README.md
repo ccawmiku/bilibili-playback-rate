@@ -1,24 +1,32 @@
-# B站多倍速调节（知识区学习向优化版）
+# Bilibili 多倍速调节
 
-专为在 Bilibili 高效观看知识区、网课与长视频打造的 Tampermonkey / Violentmonkey 油猴脚本。
+这个用户脚本扩展 Bilibili 播放器的倍速菜单，支持视频、番剧以及 B 站国内版的播放列表。适合观看课程和长视频时微调速度、查看按当前倍速折算的剩余时长。
 
-## 核心特性
+## 安装与使用
 
-- **黄金倍速预设**：精简聚焦 `1.5x ~ 2.0x` 常用区间（`2x`、`1.8x`、`1.75x`、`1.6x`、`1.5x`、`1.25x`、`1x`），菜单紧凑，无滚动条遮挡。
-- **「持续 / 仅当前视频」独立开关**：
-  - **持续：开**：所有视频、分 P、合集自动沿用并记住当前倍速。
-  - **持续：关**：仅对当前正在播放的视频生效，切到下一个视频或分 P 自动恢复 `1x`。
-- **实际剩余时间折算**：在播放器左下角时间栏旁实时显示 `实际剩 MM:SS`，按当前倍速换算真正还需要观看的时间。
-- **内联自定义倍速**：支持 `0.1 ~ 16` 倍速输入，直接在菜单内完成输入与回车确认，全屏观看不会弹出系统弹窗退出全屏。
-- **SPA 与播放器重建自适应**：基于 `MutationObserver` 与 `history` 路由监听，切换分 P、合集、推荐视频或更换清晰度时稳定生效。
+1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)。
+2. 打开 [bilibili-playback-rate.user.js](https://raw.githubusercontent.com/ccawmiku/bilibili-playback-rate/main/bilibili-playback-rate.user.js)，按脚本管理器提示安装。
+3. 打开 Bilibili 视频，展开播放器倍速菜单。选择 `1×`、`1.25×`、`1.5×`、`1.6×`、`1.75×`、`1.8×`、`2×`，也可在「自定义」中输入 `0.1×` 到 `16×` 并按回车。
+4. 倍速菜单中的「持续」默认开启，切换视频或分 P 时沿用已保存的速度。关闭后，当前速度只在当前视频中生效，下一视频从 `1×` 开始。
 
-## 安装方式
+播放器时间栏旁的「实际剩」按剩余视频时长除以当前速度更新。脚本依赖播放器的倍速菜单 DOM 和标准视频元素，站点更换播放器结构后可能需要适配。
 
-1. 安装浏览器扩展 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)。
-2. 点击下方直链安装脚本：
-   - [点击安装 bilibili-playback-rate.user.js](https://raw.githubusercontent.com/ccawmiku/bilibili-playback-rate/main/bilibili-playback-rate.user.js)
+## 实现与数据
 
-## 致谢与协议
+[bilibili-playback-rate.user.js](./bilibili-playback-rate.user.js) 是完整的发行文件。脚本监听页面导航、播放器 DOM 和视频事件，在站点重建播放器时重新绑定。倍速与「持续」开关分别保存在站点的 `localStorage` 键 `lgldl_rate_key` 和 `lgldl_rate_persist_key` 中，按站点来源隔离。
 
-- 基于 `lgldlk` 的 B 站多倍速调节脚本重构改进。
-- 采用 [MIT License](./LICENSE) 开源。
+## 开发与测试
+
+使用 Node.js 20 或更新版本。运行语法检查、单元测试与模拟播放器 DOM 测试，再查看覆盖率。
+
+```bash
+npm ci
+npm run verify
+npm run test:coverage
+```
+
+手动验证时，从脚本管理器加载编辑后的 `.user.js` 文件，测试倍速菜单、切换分 P 和剩余时间显示。
+
+## 许可证
+
+代码采用 [MIT 许可证](./LICENSE)，基于 lgldlk 的 B 站多倍速调节脚本。
